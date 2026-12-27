@@ -4,6 +4,7 @@ click-default-group
 jinja2>=3.0
 json5
 jsonschema
+lxml
 matplotlib
 pygments
 pypandoc
