@@ -139,13 +139,13 @@ def load_mapping(path):
         with open(path, "r", encoding="utf-8") as fd:
             mapping = json5.load(fd, allow_duplicate_keys=False)
     except FileNotFoundError:
-        raise InvalidMappingError("mapping file not found: %s" % path)
-    except Exception as exc:
-        raise InvalidMappingError("could not parse %s: %s" % (path, exc))
+        raise InvalidMappingError(f"mapping file not found: {path}")
+    except Exception as exc: # noqa: BLE001
+        raise InvalidMappingError(f"could not parse {path}: {exc}")
 
     for key in _REQUIRED_KEYS:
         if key not in mapping:
-            raise InvalidMappingError("missing required key '%s' in %s" % (key, path))
+            raise InvalidMappingError(f"missing required key '{key}' in {path}")
 
     if not isinstance(mapping["evidence_nodes"], bool):
         raise InvalidMappingError("'evidence_nodes' must be a boolean")
@@ -158,13 +158,12 @@ def load_mapping(path):
     for i, entry in enumerate(mapping["issue_sections"]):
         if not (isinstance(entry, dict) and "name" in entry and "value" in entry):
             raise InvalidMappingError(
-                "issue_sections[%d] must be an object with 'name' and 'value' keys" % i
+                f"issue_sections[{i}] must be an object with 'name' and 'value' keys"
             )
     for i, entry in enumerate(mapping["evidence_sections"]):
         if not (isinstance(entry, dict) and "name" in entry and "value" in entry):
             raise InvalidMappingError(
-                "evidence_sections[%d] must be an object with 'name' and 'value' keys"
-                % i
+                f"evidence_sections[{i}] must be an object with 'name' and 'value' keys"
             )
     return mapping
 
@@ -191,7 +190,7 @@ def render_section_body(expression, context):
         return tpl.render(**context)
     except jinja2.TemplateSyntaxError as exc:
         raise InvalidMappingError(
-            "syntax error in mapping expression %r: %s" % (expression, exc)
+            f"syntax error in mapping expression {expression!r}: {exc}"
         )
 
 
@@ -261,7 +260,7 @@ def _build_project_properties_json(mapping, project_info):
     # multi-line indented JSON inside the CDATA.
     return (
         "{\n"
-        + ",\n".join('  "%s": %s' % (k, json.dumps(v)) for k, v in out.items())
+        + ",\n".join(f'  "{k}": {json.dumps(v)}' for k, v in out.items())
         + "\n}"
     )
 
@@ -291,9 +290,9 @@ def _render_issue_text(issue_data, mapping):
         body_md = render_section_body(expr, issue_data)
         if body_md.strip():
             body_textile = markdown_to_dradis_textile(body_md).strip()
-            parts.append("#[%s]#\n%s\n" % (name, body_textile))
+            parts.append(f"#[{name}]#\n{body_textile}\n")
         else:
-            parts.append("#[%s]#\n" % name)
+            parts.append(f"#[{name}]#\n")
     return "\n".join(parts)
 
 
@@ -311,9 +310,9 @@ def _render_evidence_content(issue_data, affected, mapping):
         body_md = render_section_body(expr, ctx)
         if body_md.strip():
             body_textile = markdown_to_dradis_textile(body_md).strip()
-            parts.append("#[%s]#\n%s\n" % (name, body_textile))
+            parts.append(f"#[{name}]#\n{body_textile}\n")
         else:
-            parts.append("#[%s]#\n" % name)
+            parts.append(f"#[{name}]#\n")
     return "\n".join(parts)
 
 
@@ -414,7 +413,7 @@ def build_repository_xml_with_attachments(report, mapping):
     if chart_b64:
         chart_node = _make_node(nodes_el, ids, "Uploaded files", type_id=0)
         chart_node_id = chart_node.findtext("id")
-        attachments["%s/chart.png" % chart_node_id] = base64.b64decode(chart_b64)
+        attachments[f"{chart_node_id}/chart.png"] = base64.b64decode(chart_b64)
 
     # 4. Issues
     issues_el = ET.SubElement(root, "issues")
