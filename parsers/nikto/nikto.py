@@ -140,9 +140,8 @@ def osvdb_hitrate_warning():
     total = _osvdb_stats["mapped"] + _osvdb_stats["unmapped"]
     if total >= 10 and _osvdb_stats["mapped"] == 0:
         sys.stderr.write(
-            "WARNING: %d OSVDB ids seen but none mapped to a CVE; the "
+            f"WARNING: {total} OSVDB ids seen but none mapped to a CVE; the "
             "osvdb2cve.json key format may have drifted (expected 'OSVDB:<n>').\n"
-            % total
         )
 
 
@@ -160,9 +159,9 @@ def _dedup(seq):
 def remove_namespaces(root):
     for elem in root.getiterator():
         if not (
-            isinstance(elem, etree._Comment)
-            or isinstance(elem, etree._ProcessingInstruction)
-            or isinstance(elem, etree._Entity)
+            isinstance(
+                elem, (etree._Comment, etree._ProcessingInstruction, etree._Entity)
+            )
         ):
             localname = etree.QName(elem).localname
             if elem.tag != localname:
@@ -234,8 +233,7 @@ def _classify_token(tok, nikto_id, cve, taxonomy, references):
         expected = _KNOWN_JUNK[tok]
         if nikto_id is not None and nikto_id != expected:
             sys.stderr.write(
-                "WARNING: junk reference token %r on unexpected nikto_id=%s; dropping.\n"
-                % (tok, nikto_id)
+                f"WARNING: junk reference token {tok!r} on unexpected nikto_id={nikto_id}; dropping.\n"
             )
         return
 
@@ -267,8 +265,7 @@ def _classify_token(tok, nikto_id, cve, taxonomy, references):
 
     # Anything else: do not guess. Warn loudly (future-version safety).
     sys.stderr.write(
-        "WARNING: unrecognized Nikto reference token %r (nikto_id=%s); dropping.\n"
-        % (tok, nikto_id)
+        f"WARNING: unrecognized Nikto reference token {tok!r} (nikto_id={nikto_id}); dropping.\n"
     )
 
 
@@ -331,7 +328,7 @@ def _parse_xml_tolerant(input_data):
     except etree.XMLSyntaxError:
         # Strip the XML declaration and wrap the remainder in a single root.
         body = re.sub(r"^\s*<\?xml[^>]*\?>", "", input_data, count=1).strip()
-        wrapped = "<niktontwrap>%s</niktontwrap>" % body
+        wrapped = f"<niktontwrap>{body}</niktontwrap>"
         try:
             return etree.fromstring(_to_xml_bytes(wrapped), _XML_PARSER)
         except etree.XMLSyntaxError:
@@ -394,7 +391,7 @@ def _host_url(hostname, ip, port):
     host = hostname or ip
     use_ssl = str(port) == "443"
     scheme = "https" if use_ssl else "http"
-    return "%s://%s:%s" % (scheme, host, port)
+    return f"{scheme}://{host}:{port}"
 
 
 def _strip_csv_injection(cell):
@@ -522,7 +519,7 @@ def main():
     reset_osvdb_stats()
     stripped = input_data.lstrip()
 
-    if stripped.startswith("<?xml") or stripped.startswith("<niktoscan"):
+    if stripped.startswith(("<?xml", "<niktoscan")):
         findings = read_xml(input_data)
     elif stripped[:1] in ("[", "{"):
         findings = read_json(input_data)

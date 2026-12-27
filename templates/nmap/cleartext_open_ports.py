@@ -23,7 +23,7 @@ class CleartextOpenPortsMerger(Merger):
         return [
             {
                 "address": x[0],
-                "port": "%s/%s" % (x[1], x[2]),
+                "port": f"{x[1]}/{x[2]}",
                 "service": x[3],
             }
             for x in plaintext_ports

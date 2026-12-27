@@ -79,7 +79,7 @@ class FileCache:
             try:
                 with open(self.pathname, "rb") as fd:
                     self.cache = marshal.load(fd)
-            except Exception:  # noqa: BLE001
+            except Exception:
                 if os.path.exists(self.pathname):
                     os.unlink(self.pathname)
 
@@ -88,8 +88,8 @@ class FileCache:
             try:
                 with open(self.pathname, "wb") as fd:
                     marshal.dump(self.cache, fd)
-            except Exception:  # noqa: BLE001
-                pass  # noqa: S110
+            except Exception:  # noqa: S110
+                pass
 
     def get(self, filename):
         if self.pathname and filename in self.cache:
@@ -265,7 +265,7 @@ class MagentaReporter:
         # Parse the configuration file.
         self.home = os.path.abspath(os.environ["MAGENTA_HOME"])
         assert os.path.isdir(self.home), (
-            "Invalid 'MAGENTA_HOME' environment variable: '%s'" % self.home
+            f"Invalid 'MAGENTA_HOME' environment variable: '{self.home}'"
         )
         if config is None:
             self.config = dict(self.DEFAULT_CONFIG)
@@ -358,12 +358,11 @@ class MagentaReporter:
         path = self.config["parsers_directory"]
         path = os.path.join(self.home, path)
         assert os.path.commonpath((self.home, path)) == self.home, (
-            "Invalid parsers_directory ('%s') lies outside of MAGENTA_HOME ('%s')"
-            % (path, self.home)
+            f"Invalid parsers_directory ('{path}') lies outside of MAGENTA_HOME ('{self.home}')"
         )
 
         # Go through the parsers directory recursively looking for JSON5 files.
-        parsers = dict()
+        parsers = {}
         for root, dirs, files in os.walk(path):
             for name in fnmatch.filter(files, "*.json5"):
                 filename = os.path.join(root, name)
@@ -384,7 +383,7 @@ class MagentaReporter:
                 # The parser script is derived from the filename.
                 entrypoint = os.path.join(root, tool + ".py")
                 assert os.path.exists(entrypoint), (
-                    "Entrypoint for parser '%s' not found: '%s'" % (tool, entrypoint)
+                    f"Entrypoint for parser '{tool}' not found: '{entrypoint}'"
                 )
                 data["entrypoint"] = os.path.relpath(entrypoint, start=self.home)
 
@@ -393,9 +392,8 @@ class MagentaReporter:
                     data["name"] = tool.capitalize()
 
                 # Make sure we don't have duplicated tools.
-                assert tool not in parsers, "Duplicated parser '%s' in file %s" % (
-                    tool,
-                    filename,
+                assert tool not in parsers, (
+                    f"Duplicated parser '{tool}' in file {filename}"
                 )
 
                 # The default development status is "development".
@@ -410,12 +408,13 @@ class MagentaReporter:
                 try:
                     urllib.parse.urlparse(data["url"])
                 except Exception:
-                    raise AssertionError("Malformed reference URL: '%s'" % data["url"])
+                    raise AssertionError(
+                        "Malformed reference URL: '{}'".format(data["url"])
+                    )
 
                 # Remove the descriptions for other languages.
                 assert language in data["description"], (
-                    "Language '%s' not found in metadata for tool '%s'"
-                    % (language, tool)
+                    f"Language '{language}' not found in metadata for tool '{tool}'"
                 )
                 data["description"] = data["description"][language]
 
@@ -435,12 +434,11 @@ class MagentaReporter:
         path = self.config["templates_directory"]
         path = os.path.join(self.home, path)
         assert os.path.commonpath((self.home, path)) == self.home, (
-            "Invalid templates_directory ('%s') lies outside of MAGENTA_HOME ('%s')"
-            % (path, self.home)
+            f"Invalid templates_directory ('{path}') lies outside of MAGENTA_HOME ('{self.home}')"
         )
 
         # Go through the templates directory recursively looking for Python files.
-        mergers = dict()
+        mergers = {}
         for root, dirs, files in os.walk(path):
             for name in fnmatch.filter(files, "*.py"):
                 filename = os.path.join(root, name)
@@ -448,8 +446,7 @@ class MagentaReporter:
                 # The template name is derived from the filename.
                 template_name = os.path.splitext(name)[0]
                 assert self.RE_NAME.match(template_name), (
-                    "Invalid name '%s' for template found in file '%s'"
-                    % (template_name, filename)
+                    f"Invalid name '{template_name}' for template found in file '{filename}'"
                 )
 
                 # Add the merger script to the dictionary, unless it's the main script.
@@ -465,12 +462,11 @@ class MagentaReporter:
         path = self.config["templates_directory"]
         path = os.path.join(self.home, path)
         assert os.path.commonpath((self.home, path)) == self.home, (
-            "Invalid templates_directory ('%s') lies outside of MAGENTA_HOME ('%s')"
-            % (path, self.home)
+            f"Invalid templates_directory ('{path}') lies outside of MAGENTA_HOME ('{self.home}')"
         )
 
         # Go through the templates directory recursively looking for JSON Schema files.
-        schemas = dict()
+        schemas = {}
         for root, dirs, files in os.walk(path):
             for name in fnmatch.filter(files, "*.schema.json"):
                 filename = os.path.join(root, name)
@@ -478,8 +474,7 @@ class MagentaReporter:
                 # The template name is derived from the filename.
                 template_name = os.path.splitext(os.path.splitext(name)[0])[0]
                 assert self.RE_NAME.match(template_name), (
-                    "Invalid name '%s' for template found in file '%s'"
-                    % (template_name, filename)
+                    f"Invalid name '{template_name}' for template found in file '{filename}'"
                 )
 
                 # Load the JSON schema.
@@ -501,12 +496,11 @@ class MagentaReporter:
         path = self.config["templates_directory"]
         path = os.path.join(self.home, path)
         assert os.path.commonpath((self.home, path)) == self.home, (
-            "Invalid templates_directory ('%s') lies outside of MAGENTA_HOME ('%s')"
-            % (path, self.home)
+            f"Invalid templates_directory ('{path}') lies outside of MAGENTA_HOME ('{self.home}')"
         )
 
         # Go through the templates directory recursively looking for JSON5 files.
-        templates = dict()
+        templates = {}
         for root, dirs, files in os.walk(path):
             for name in fnmatch.filter(files, "*.json5"):
                 filename = os.path.join(root, name)
@@ -520,8 +514,7 @@ class MagentaReporter:
                 else:
                     template_language = "en"
                 assert self.RE_NAME.match(template_name), (
-                    "Invalid name '%s' for template found in file '%s'"
-                    % (template_name, filename)
+                    f"Invalid name '{template_name}' for template found in file '{filename}'"
                 )
 
                 # Skip the languages we don't need.
@@ -549,11 +542,10 @@ class MagentaReporter:
                                     urllib.parse.urlparse(url)
                                 except Exception:
                                     raise AssertionError(
-                                        "Malformed reference URL: '%s'" % url
+                                        f"Malformed reference URL: '{url}'"
                                     )
                     assert template_name not in templates, (
-                        "Duplicated template '%s' in file '%s'"
-                        % (template_name, filename)
+                        f"Duplicated template '{template_name}' in file '{filename}'"
                     )
 
                 # Save the sanitized template data.
@@ -570,7 +562,7 @@ class MagentaReporter:
         jsonschema.validate(issue, self.schemas["main"])
         assert issue["template"] != "main", "Cannot use 'main' template for an issue"
         assert issue["template"] in self.schemas, (
-            "Unsupported issue template '%s'" % issue["template"]
+            "Unsupported issue template '{}'".format(issue["template"])
         )
         jsonschema.validate(issue, self.schemas[issue["template"]])
         if "references" in issue:
@@ -583,7 +575,7 @@ class MagentaReporter:
                 try:
                     urllib.parse.urlparse(url)
                 except Exception:
-                    raise AssertionError("Malformed reference URL: '%s'" % url)
+                    raise AssertionError(f"Malformed reference URL: '{url}'")
                 tag = tag_from_url(url)
                 if tag is None:
                     refs_kept.append(url)
@@ -612,7 +604,7 @@ class MagentaReporter:
         # Get missing properties from the default.
         # This also produces a copy of the object,
         # to avoid modifying the one from the caller.
-        copy = dict()
+        copy = {}
         for propname in list(self.DEFAULT_METADATA.keys()):
             if propname in metadata:
                 if propname == "severity_colors":
@@ -786,7 +778,7 @@ class MagentaReporter:
             if template == "manual":
                 continue
             assert template not in seen_templates, (
-                "Duplicated '%s' template in report" % template
+                f"Duplicated '{template}' template in report"
             )
             seen_templates.add(template)
 
@@ -890,7 +882,7 @@ class MagentaReporter:
         tool_names = []
         for _, _, _, issue in sorted_issues:
             tool_names.extend(issue["tools"])
-        for _, _, issue in sorted_notes:
+        for _, _, issue, _ in sorted_notes:
             tool_names.extend(issue["tools"])
         tools = sorted(
             (parsers[name]["name"], name)
@@ -908,7 +900,7 @@ class MagentaReporter:
         ):
             if metadata["chart_type"] == "pie":
                 labels = [
-                    "%s (%d)" % (tags[severity], severity_count[severity])
+                    f"{tags[severity]} ({severity_count[severity]})"
                     for severity in severity_keys[::-1]
                     if severity_count[severity] > 0
                 ]
@@ -935,7 +927,9 @@ class MagentaReporter:
                 plt.bar(labels, np.array(data), color=colors)
             else:
                 raise ValueError(
-                    "Unsupported or incorrect chart type: '%s'" % metadata["chart_type"]
+                    "Unsupported or incorrect chart type: '{}'".format(
+                        metadata["chart_type"]
+                    )
                 )
             plt.savefig(buf, format="png")
             metadata["chart"] = base64.b64encode(buf.getvalue()).decode("utf-8")
@@ -1052,13 +1046,15 @@ class MagentaReporter:
         # Steps 1-2: drift detector on the constants.
         if "_type" in issue and issue["_type"] != "issue":
             raise ValueError(
-                "Parser '%s' emitted issue with _type=%r; expected 'issue'"
-                % (tool, issue["_type"])
+                "Parser '{}' emitted issue with _type={!r}; expected 'issue'".format(
+                    tool, issue["_type"]
+                )
             )
         if "_tool" in issue and issue["_tool"] != "magenta":
             raise ValueError(
-                "Parser '%s' emitted issue with _tool=%r; expected 'magenta'"
-                % (tool, issue["_tool"])
+                "Parser '{}' emitted issue with _tool={!r}; expected 'magenta'".format(
+                    tool, issue["_tool"]
+                )
             )
 
         # Step 3: compute the engine-side fingerprint.
@@ -1080,8 +1076,7 @@ class MagentaReporter:
                 continue
             # Unknown underscore field: warn and strip.
             sys.stderr.write(
-                "note: stripped unknown underscore field '%s' from %s/%s\n"
-                % (key, tool, filename)
+                f"note: stripped unknown underscore field '{key}' from {tool}/{filename}\n"
             )
             del issue[key]
 
@@ -1115,8 +1110,7 @@ class MagentaReporter:
                 self.validate_issue(issue)
             except Exception:
                 sys.stderr.write(
-                    "Warning, discarded malformed issue object from '%s' parser when processing file '%s':\n"
-                    % (tool, filename)
+                    f"Warning, discarded malformed issue object from '{tool}' parser when processing file '{filename}':\n"
                 )
                 traceback.print_exc()
                 sys.stderr.write("\n")
@@ -1129,16 +1123,16 @@ class MagentaReporter:
     # Returns a single merged issue.
     def run_merger(self, template, issues):
         assert template not in ("main", "manual"), (
-            "Invalid template '%s' for merger" % template
+            f"Invalid template '{template}' for merger"
         )
-        assert template in self.mergers, "Missing or invalid template: '%s'" % template
+        assert template in self.mergers, f"Missing or invalid template: '{template}'"
         assert all(issue["template"] == template for issue in issues), (
-            "Template name '%s' does not match for all input issues" % template
+            f"Template name '{template}' does not match for all input issues"
         )
         assert len(issues) > 0, "Cannot merge an empty list of issues"
         merger = self.mergers[template]
         merger = os.path.join(self.home, merger)
-        assert os.path.exists(merger), "File not found: '%s'" % merger
+        assert os.path.exists(merger), f"File not found: '{merger}'"
         input_data = json.dumps(issues)
         try:
             p = subprocess.Popen(
@@ -1154,20 +1148,21 @@ class MagentaReporter:
             raise
         assert p.returncode == 0, "Parser script returned nonzero exit code"
         merged_issue = json.loads(output_data)
-        assert isinstance(merged_issue, dict), "Wrong type '%s' for merger output" % (
-            str(type(merged_issue))
+        assert isinstance(merged_issue, dict), (
+            f"Wrong type '{type(merged_issue)!s}' for merger output"
         )
         self.validate_issue(merged_issue)
         assert merged_issue["template"] == template, (
-            "Template name '%s' does not match for merged issue"
-            % merged_issue["template"]
+            "Template name '{}' does not match for merged issue".format(
+                merged_issue["template"]
+            )
         )
         return merged_issue
 
     # Run all needed merger scripts until there are no duplicated issues.
     def merge_duplicated_issues(self, issues):
         templates = sorted(
-            set(issue["template"] for issue in issues if issue["template"] != "manual")
+            {issue["template"] for issue in issues if issue["template"] != "manual"}
         )
         merged = []
         for template in templates:
@@ -1188,7 +1183,7 @@ class MagentaReporter:
     # The files must be named after the tools (for example nmap.*).
     def process_files(self, pathname, metadata=DEFAULT_METADATA, on_error="ignore"):
         if on_error not in ("ignore", "skip", "halt"):
-            raise ValueError("invalid on_error mode: %r" % (on_error,))
+            raise ValueError(f"invalid on_error mode: {on_error!r}")
         # Ensure the metadata is valid.
         metadata = self.parse_metadata(metadata)
 
@@ -1200,7 +1195,7 @@ class MagentaReporter:
         # Collect all of the filenames to parse.
         tasks = []
         for root, dirs, files in os.walk(pathname):
-            for tool in self.parsers.keys():
+            for tool in self.parsers:
                 extensions = self.parsers[tool].get("formats", [])
                 if extensions:
                     extensions = ["." + x.lower() for x in extensions if x]
@@ -1221,7 +1216,7 @@ class MagentaReporter:
             try:
                 results = self.run_parser(tool, filename)
             except Exception:
-                sys.stderr.write("Error processing file '%s':\n" % filename)
+                sys.stderr.write(f"Error processing file '{filename}':\n")
                 traceback.print_exc()
                 sys.stderr.write("\n")
                 if on_error == "halt":
@@ -1265,12 +1260,9 @@ class MagentaReporter:
         with open(
             os.path.join(pathname, ".magenta", "metadata.json"), "w", encoding="utf-8"
         ) as fd:
-            chart = report["metadata"]["chart"]
-            try:
-                del report["metadata"]["chart"]
-                json.dump(report["metadata"], fd, sort_keys=True, indent=4)
-            finally:
-                report["metadata"]["chart"] = chart
+            # Leave out the chart image, if there is one.
+            metadata = {k: v for k, v in report["metadata"].items() if k != "chart"}
+            json.dump(metadata, fd, sort_keys=True, indent=4)
         with open(
             os.path.join(pathname, ".magenta", "issues.json"), "w", encoding="utf-8"
         ) as fd:
@@ -1295,21 +1287,19 @@ class MagentaReporter:
             if name not in sections:
                 continue
             if name in ("issues", "notes"):
-                subdir = os.path.join(pathname, "%d-%s" % (index, name))
+                subdir = os.path.join(pathname, f"{index}-{name}")
                 os.makedirs(subdir, exist_ok=exist_ok)
                 rendered = sections["rendered_" + name]
-                subindex = 0
-                for template, text in rendered:
+                for subindex, (template, text) in enumerate(rendered):
                     with open(
-                        os.path.join(subdir, "%d-%s.md" % (subindex, template)),
+                        os.path.join(subdir, f"{subindex}-{template}.md"),
                         "w",
                         encoding="utf-8",
                     ) as fd:
                         fd.write(text)
-                    subindex += 1
             else:
                 with open(
-                    os.path.join(pathname, "%d-%s.md" % (index, name)),
+                    os.path.join(pathname, f"{index}-{name}.md"),
                     "w",
                     encoding="utf-8",
                 ) as fd:

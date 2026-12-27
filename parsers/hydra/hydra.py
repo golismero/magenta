@@ -85,7 +85,7 @@ def _finish_issue(current, credentials):
     affects = set()
     current["credentials"] = []
     for hostname, port, service, login, password in sorted(credentials):
-        affects.add("%s:%s (%s)" % (hostname, port, service))
+        affects.add(f"{hostname}:{port} ({service})")
         cred = {
             "host": hostname,
             "port": port,

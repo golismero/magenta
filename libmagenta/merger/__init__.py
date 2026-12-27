@@ -82,7 +82,7 @@ class Merger:
                 assert isinstance(issue, dict), "Malformed data passed to merger script"
                 assert (
                     issue.get("template", self.template_name) == self.template_name
-                ), "Wrong issue '%s' sent to merger for '%s'" % (
+                ), "Wrong issue '{}' sent to merger for '{}'".format(
                     issue["template"],
                     self.template_name,
                 )
@@ -115,7 +115,7 @@ class Merger:
             # If an error occurs while processing the issue, it will be discarded.
             # This may result in slightly malformed merged objects, but I don't care for that right now.
             except Exception:
-                sys.stderr.write("Error processing issue:\n%s\n\n" % json.dumps(issue))
+                sys.stderr.write(f"Error processing issue:\n{json.dumps(issue)}\n\n")
                 traceback.print_exc()
                 sys.stderr.write("\n")
                 del input_array[index]

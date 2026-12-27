@@ -18,9 +18,6 @@ HTTP_ALT_DESC = None
 
 
 def parse_iana_descriptions(jsonObj):
-    global IANA_DESCRIPTIONS_FULL
-    global IANA_DESCRIPTIONS_PORTS
-    global IANA_DESCRIPTIONS_NAMES
     for srv in jsonObj:
         n = srv.get("name", None)
         po = srv.get("port", None)
@@ -68,7 +65,7 @@ def parse_host(nmap_report, nmap_host):
     # Add the IPv4 and IPv6 addresses of the host.
     # If neither is present, ignore the host (should not happen).
     if not nmap_host.ipv4 and not nmap_host.ipv6:
-        sys.stderr.write("WARNING: Skipped malformed host: %r\n" % nmap_host)
+        sys.stderr.write(f"WARNING: Skipped malformed host: {nmap_host!r}\n")
         return
     if nmap_host.ipv4:
         host["ipv4"] = nmap_host.ipv4
@@ -281,7 +278,11 @@ def get_open_plaintext_ports(host):
             else:
                 try:
                     name = socket.getservbyport(int(srv["port"]), srv["protocol"])
-                except Exception:
+                except Exception:  # noqa: S112
+                    # Nmap didn't name the service and neither can we, so there's
+                    # no way to tell if it's cleartext. For now the port is silently
+                    # left out of the finding. We may want to revisit this later,
+                    # for example by reporting it as an unknown service.
                     continue
             if (has_sv and "ssl" not in srv) or (not has_sv and name not in TLS_IANA):
                 desc = get_iana_description(name, srv["port"], srv["protocol"])
@@ -376,7 +377,7 @@ def main():
         for addr, port, proto, desc in plaintext_ports:
             p = {
                 "address": addr,
-                "port": "%s/%s" % (port, proto),
+                "port": f"{port}/{proto}",
             }
             if desc:
                 p["service"] = desc
@@ -385,7 +386,7 @@ def main():
             "tools": ["nmap"],
             "template": "cleartext_open_ports",
             "severity": severity,
-            "affects": ["%s:%s/%s" % x[:3] for x in plaintext_ports],
+            "affects": ["{}:{}/{}".format(*x[:3]) for x in plaintext_ports],
             "plaintext_ports": pp,
         }
         vulns.append(issue)

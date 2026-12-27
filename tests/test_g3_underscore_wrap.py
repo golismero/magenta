@@ -82,9 +82,8 @@ def _make_engine():
 def _write_tmp(content_bytes):
     import tempfile
 
-    f = tempfile.NamedTemporaryFile(delete=False)
-    f.write(content_bytes)
-    f.close()
+    with tempfile.NamedTemporaryFile(delete=False) as f:
+        f.write(content_bytes)
     return f.name
 
 

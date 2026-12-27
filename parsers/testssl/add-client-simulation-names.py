@@ -16,10 +16,10 @@ with open("client-simulation.txt", "r") as fd:
         elif line.startswith("short+="):
             key = line[9:-2]
             if key not in clients:
-                print("New: %s: %r" % (key, value))
+                print(f"New: {key}: {value!r}")
                 clients[key] = value
             elif clients[key] != value:
-                print("Updated: %s: %r -> %r" % (key, clients[key], value))
+                print(f"Updated: {key}: {clients[key]!r} -> {value!r}")
 
 with open("clients.pickle", "wb") as fd:
     pickle.dump(clients, fd, protocol=0)

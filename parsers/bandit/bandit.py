@@ -412,11 +412,13 @@ def main():
     for bandit_issue in json_input:
         if bandit_issue["test_id"] not in TEMPLATES:
             sys.stderr.write(
-                "Warning, unknown issue code found: '%s'.\n" % bandit_issue["test_id"]
+                "Warning, unknown issue code found: '{}'.\n".format(
+                    bandit_issue["test_id"]
+                )
             )
         elif TEMPLATES[bandit_issue["test_id"]] is None:
             sys.stderr.write(
-                "Skipped known false positive: '%s'\n" % bandit_issue["test_id"]
+                "Skipped known false positive: '{}'\n".format(bandit_issue["test_id"])
             )
             continue
         code = {

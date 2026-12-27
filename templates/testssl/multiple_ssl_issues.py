@@ -53,10 +53,11 @@ class SSLMerger(Merger):
             if old not in problems:
                 continue
             sys.stderr.write(
-                "WARNING: merger sanitized outdated tag '%s' -> '%s' for host "
-                "'%s'. A parser emitted a legacy testssl tag; it was "
-                "auto-corrected, but the parser should be fixed.\n"
-                % (old, new, host.get("host", "?"))
+                "WARNING: merger sanitized outdated tag '{}' -> '{}' for host "
+                "'{}'. A parser emitted a legacy testssl tag; it was "
+                "auto-corrected, but the parser should be fixed.\n".format(
+                    old, new, host.get("host", "?")
+                )
             )
             value = problems.pop(old)
             if new in problems:

@@ -375,7 +375,7 @@ class TestBuildRepositoryXmlSkeleton(unittest.TestCase):
         self.assertEqual(
             len(all_ids),
             len(set(all_ids)),
-            "Duplicate <id> values in archive: %r" % all_ids,
+            f"Duplicate <id> values in archive: {all_ids!r}",
         )
 
 
@@ -549,7 +549,7 @@ class TestBuildRepositoryXmlEvidence(unittest.TestCase):
             self.assertIn(
                 ref,
                 issue_ids,
-                "<issue-id> %r does not match any <issue><id> in the document" % ref,
+                f"<issue-id> {ref!r} does not match any <issue><id> in the document",
             )
 
     def test_evidence_author_falls_back_to_magenta(self):
@@ -657,7 +657,7 @@ class TestChartAttachmentAndZip(unittest.TestCase):
                 break
         self.assertIsNotNone(uploaded_node_id)
         # Attachment key uses that ID as the folder name
-        expected_key = "%s/chart.png" % uploaded_node_id
+        expected_key = f"{uploaded_node_id}/chart.png"
         self.assertIn(expected_key, attachments)
 
 

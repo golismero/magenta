@@ -136,7 +136,7 @@ def escapemd(v):
 #   https://meta.stackexchange.com/questions/183610/how-to-combine-bold-and-code-sample-in-markdown
 #
 @markup_escape_func
-def http2md(v, hfind=[], find=[], full=False, headersonly=False):
+def http2md(v, hfind=(), find=(), full=False, headersonly=False):
     # Accepts both strings and list of strings.
     if hfind and isinstance(hfind, str):
         hfind = [hfind]

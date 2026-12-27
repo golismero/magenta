@@ -140,7 +140,7 @@ def load_mapping(path):
             mapping = json5.load(fd, allow_duplicate_keys=False)
     except FileNotFoundError:
         raise InvalidMappingError(f"mapping file not found: {path}")
-    except Exception as exc:  # noqa: BLE001
+    except Exception as exc:
         raise InvalidMappingError(f"could not parse {path}: {exc}")
 
     for key in _REQUIRED_KEYS:

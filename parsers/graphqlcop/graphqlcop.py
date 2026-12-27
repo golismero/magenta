@@ -129,7 +129,7 @@ def main():
         try:
             urllib.parse.urlparse(url)
         except Exception:
-            raise AssertionError("Malformed URL: '%s'" % url)
+            raise AssertionError(f"Malformed URL: '{url}'")
         affects.append(url)
 
         # Add the issue data to the list.

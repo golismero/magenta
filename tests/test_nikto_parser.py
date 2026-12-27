@@ -94,7 +94,7 @@ class TestOsvdb(unittest.TestCase):
 
         nikto.reset_osvdb_stats()
         for n in range(12):
-            nikto.classify_references("OSVDB-99000%d" % n)  # all unmapped
+            nikto.classify_references(f"OSVDB-99000{n}")  # all unmapped
         buf = _io.StringIO()
         with contextlib.redirect_stderr(buf):
             nikto.osvdb_hitrate_warning()
@@ -108,7 +108,7 @@ class TestOsvdb(unittest.TestCase):
         nikto.reset_osvdb_stats()
         nikto.classify_references("OSVDB-11144")  # maps
         for n in range(5):
-            nikto.classify_references("OSVDB-99000%d" % n)
+            nikto.classify_references(f"OSVDB-99000{n}")
         buf = _io.StringIO()
         with contextlib.redirect_stderr(buf):
             nikto.osvdb_hitrate_warning()
@@ -332,7 +332,7 @@ class TestReadJson(unittest.TestCase):
     def test_modern_array(self):
         f = nikto.read_json(self.MODERN)
         self.assertEqual(len(f), 2)
-        a = [x for x in f if x.host_url == "https://a.example:443"][0]
+        a = next(x for x in f if x.host_url == "https://a.example:443")
         self.assertEqual(a.path, "/a")
         self.assertEqual(a.refs_str, "CVE-2021-1")
         self.assertEqual(a.nikto_id, "000100")
@@ -413,6 +413,7 @@ class TestMainDispatch(unittest.TestCase):
             input=stdin_text,
             capture_output=True,
             text=True,
+            check=False,
         )
         return p
 
@@ -569,6 +570,7 @@ class TestNiktoMerger(unittest.TestCase):
             capture_output=True,
             text=True,
             env=env,
+            check=False,
         )
         self.assertEqual(p.returncode, 0, p.stderr)
         out = json.loads(p.stdout)

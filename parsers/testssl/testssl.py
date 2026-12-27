@@ -14,7 +14,7 @@ raw_input = sys.stdin.read()
 # This should not happen.
 if not raw_input:
     sys.stdout.write("[]")
-    exit(0)
+    sys.exit(0)
 
 # This dictionary collects the testssl.sh data in a unified format.
 items = {}
@@ -102,7 +102,7 @@ elif raw_input[0] == '"':
 
 # We could not recognize the file format.
 else:
-    raise Exception("Unsupported output type")
+    raise ValueError("Unsupported output type")
 
 # Parse the client simulations file.
 # If we fail to do this, simply ignore the client simulations in the resulting output.
@@ -290,7 +290,7 @@ for key, results in items.items():
         # because this would be a hell of a lot easier to parse.
         # Honestly, sslscan is SO much more sensible with its output...
         # ...too bad its outpput is vastly inferior to testssl :D
-        if id.startswith("cipherorder_") or id.startswith("cipher_order_"):
+        if id.startswith(("cipherorder_", "cipher_order_")):
             if id.startswith("cipherorder_"):
                 k = id[12:]
             else:

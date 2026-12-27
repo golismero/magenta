@@ -136,6 +136,7 @@ class TestDradisFormat(unittest.TestCase):
                 cwd=MAGENTA_ROOT,
                 capture_output=True,
                 text=True,
+                check=False,
             )
             combined = result.stdout + result.stderr
             self.assertIn(
@@ -181,9 +182,11 @@ class TestDradisFormat(unittest.TestCase):
                 check=True,
                 cwd=MAGENTA_ROOT,
             )
-            with zipfile.ZipFile(out) as zf:
-                with zf.open("dradis-repository.xml") as fd:
-                    xml = fd.read().decode("utf-8")
+            with (
+                zipfile.ZipFile(out) as zf,
+                zf.open("dradis-repository.xml") as fd,
+            ):
+                xml = fd.read().decode("utf-8")
             # Only #[Title]# markers should be present, no #[Description]# etc.
             self.assertIn("#[Title]#", xml)
             self.assertNotIn("#[Description]#", xml)
@@ -202,6 +205,7 @@ class TestAutodetectionDeprecation(unittest.TestCase):
                 cwd=MAGENTA_ROOT,
                 capture_output=True,
                 text=True,
+                check=False,
             )
             self.assertEqual(result.returncode, 0)
             combined = result.stdout + result.stderr
@@ -226,6 +230,7 @@ class TestAutodetectionDeprecation(unittest.TestCase):
                 cwd=MAGENTA_ROOT,
                 capture_output=True,
                 text=True,
+                check=False,
             )
             self.assertEqual(result.returncode, 0)
             combined = result.stdout + result.stderr
@@ -268,7 +273,7 @@ class TestG3UnderscoreFieldsE2E(unittest.TestCase):
                 for fp in issue["_fp"]:
                     self.assertTrue(
                         fp.startswith("magenta "),
-                        "fingerprint should be 'magenta <hash>': %r" % fp,
+                        f"fingerprint should be 'magenta <hash>': {fp!r}",
                     )
 
     def test_round_trip_accumulates_fingerprints(self):
@@ -307,7 +312,7 @@ class TestG3UnderscoreFieldsE2E(unittest.TestCase):
                 self.assertTrue(
                     first_fps.issubset(second_fps),
                     "round-trip should preserve original _fp entries: "
-                    "first=%r second=%r" % (first_fps, second_fps),
+                    f"first={first_fps!r} second={second_fps!r}",
                 )
                 self.assertTrue(
                     len(second_fps) > len(first_fps),
@@ -347,6 +352,6 @@ class TestG3UnderscoreFieldsE2E(unittest.TestCase):
                 self.assertNotEqual(
                     issue.get("_cmd"),
                     "magenta merge",
-                    "single-issue template %s should not have synthetic merge "
-                    "label as _cmd" % template,
+                    f"single-issue template {template} should not have synthetic merge "
+                    "label as _cmd",
                 )

@@ -1,0 +1,17 @@
+# Ruff is deliberately not pinned in CI, so that new rules get applied to old
+# code. Only the rules that make no sense for this project are disabled here.
+
+[lint]
+ignore = [
+    "BLE001", # catching Exception is always deliberate in this codebase
+    "EXE001", # shebang on a non-executable file
+    "EXE002", # executable file without a shebang
+]
+
+[lint.per-file-ignores]
+# Sets an environment variable that must exist before importing libmagenta.
+"tests/test_on_error_policy.py" = ["E402"]
+
+[format]
+# Newer versions of Ruff also format the Python code blocks inside Markdown.
+exclude = ["*.md"]

@@ -13,7 +13,7 @@ try:
         sys.stderr.write("ERROR: unknown file format, ignoring input file.\n")
         sys.exit(1)
     for item in json_input:
-        if set(item.keys()) != set(["url", "detected", "firewall", "manufacturer"]):
+        if set(item.keys()) != {"url", "detected", "firewall", "manufacturer"}:
             sys.stderr.write("ERROR: unknown file format, ignoring input file.\n")
             sys.exit(1)
 except Exception:

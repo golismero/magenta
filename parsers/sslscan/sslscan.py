@@ -10,7 +10,7 @@ from lxml import etree
 def tag_to_str(element):
     source = "<" + element.tag
     for key, value in element.attrib.items():
-        source += " %s=%r" % (key, value)
+        source += f" {key}={value!r}"
     if element.text:
         source += ">" + element.text + "</" + element.tag + ">"
     else:
@@ -140,13 +140,11 @@ def main():
                             problems["cert_expirationStatus"] = ""
                             if severity == "low":
                                 severity = "medium"
-                    elif subtag == "pk":
-                        if (
-                            grandchild.attrib["error"] == "true"
-                        ):  # who the hell knows what this is supposed to mean
-                            problems["cert_chain_of_trust"] = ""
-                            if severity == "low":
-                                severity = "medium"
+                    # who the hell knows what this is supposed to mean
+                    elif subtag == "pk" and grandchild.attrib["error"] == "true":
+                        problems["cert_chain_of_trust"] = ""
+                        if severity == "low":
+                            severity = "medium"
             elif tag == "renegotiation":
                 if child.attrib["secure"] == "0":
                     problems["secure_renego"] = (
@@ -166,12 +164,12 @@ def main():
                 if child.attrib["supported"] == "0":
                     problems["fallback_SCSV"] = ""
             else:
-                sys.stderr.write("Warning, unknown tag found: %s\n" % tag_to_str(child))
+                sys.stderr.write(f"Warning, unknown tag found: {tag_to_str(child)}\n")
 
         # Add the host data to the list.
         if problems or bad_ciphers:
             obj = {
-                "host": "%s:%d" % (host, port),
+                "host": f"{host}:{port}",
             }
             if bad_ciphers:
                 obj["bad_ciphers"] = bad_ciphers
@@ -184,7 +182,7 @@ def main():
         "template": "multiple_ssl_issues",
         "tools": ["sslscan"],
         "severity": severity,
-        "affects": sorted(set(h["host"] for h in hosts)),
+        "affects": sorted({h["host"] for h in hosts}),
         "taxonomy": ["CWE-310"],  # XXX TODO use more specific CWE values
         "hosts": hosts,
     }

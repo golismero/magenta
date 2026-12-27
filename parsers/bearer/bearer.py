@@ -58,7 +58,7 @@ def main():
                 rule = obj
             template_name = rule["id"]
             if "cwe_ids" in rule:
-                taxonomy = ["CWE-%s" % cwe_id for cwe_id in rule["cwe_ids"]]
+                taxonomy = [f"CWE-{cwe_id}" for cwe_id in rule["cwe_ids"]]
             else:
                 taxonomy = []
             if "documentation_url" in rule:
@@ -104,7 +104,7 @@ def main():
                 "template": template_name,
                 "tools": ["bearer"],
                 "severity": severity.lower(),
-                "affects": ["%s:%s" % (filename, line)],
+                "affects": [f"{filename}:{line}"],
                 "code": [
                     {
                         "file": filename,

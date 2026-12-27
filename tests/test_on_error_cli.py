@@ -23,6 +23,7 @@ def _run(tmp, out_name, *extra):
         cwd=MAGENTA_ROOT,
         capture_output=True,
         text=True,
+        check=False,
     )
     return proc, out
 

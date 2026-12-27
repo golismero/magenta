@@ -24,7 +24,7 @@ except KeyError:
     MAGENTA_HOME = os.path.dirname(os.path.abspath(__file__))
 MAGENTA_HOME = os.path.abspath(MAGENTA_HOME)
 assert os.path.isdir(MAGENTA_HOME), (
-    "Invalid 'MAGENTA_HOME' environment variable: '%s'" % MAGENTA_HOME
+    f"Invalid 'MAGENTA_HOME' environment variable: '{MAGENTA_HOME}'"
 )
 os.environ["MAGENTA_HOME"] = MAGENTA_HOME
 
@@ -47,7 +47,7 @@ def color_json(obj):
 
 
 @click.group(cls=DefaultGroup, default="report", default_if_no_args=True)
-@click.version_option("v%s.%s" % VERSION)
+@click.version_option("v{}.{}".format(*VERSION))
 @click.option(
     "-c",
     "--config",
@@ -164,12 +164,12 @@ def report(
             elif ext == ".textile":
                 format = "textile"
             else:
-                click.echo("error: cannot guess file format for extension: '%s'" % ext)
+                click.echo(f"error: cannot guess file format for extension: '{ext}'")
                 return
     if output != "-":
         output = os.path.abspath(output)
         if os.path.exists(output):
-            click.echo("error: output pathname already exists: '%s'" % output)
+            click.echo(f"error: output pathname already exists: '{output}'")
             return
 
     # If the metadata file was provided, read it.
@@ -197,11 +197,7 @@ def report(
     elif format == "obsidian":
         magenta.export_as_obsidian(result, output)
     else:
-        if output == "-":
-            fd = sys.stdout
-        else:
-            fd = open(output, "w", encoding="utf-8")
-        with fd:
+        with sys.stdout if output == "-" else open(output, "w", encoding="utf-8") as fd:
             if format == "markdown":
                 fd.write(result["report"])
             elif format == "json":
@@ -214,7 +210,7 @@ def report(
                 assert False
     if on_error == "skip" and result.get("skipped", 0):
         sys.stderr.write(
-            "%d file(s) skipped due to parse errors.\n" % result["skipped"]
+            "{} file(s) skipped due to parse errors.\n".format(result["skipped"])
         )
         sys.exit(2)
 
@@ -246,7 +242,7 @@ def tools(ctx, language, status):
     if status == "all":
         title = "Supported tools"
     else:
-        title = "Supported tools (%s)" % status
+        title = f"Supported tools ({status})"
     table = Table(title=title, box=box.HORIZONTALS, show_lines=True)
     table.add_column("Prefix", justify="left", no_wrap=True)
     table.add_column("Tool", justify="left", no_wrap=True)
@@ -305,7 +301,7 @@ def languages(ctx):
                     data = json5.load(fd, allow_duplicate_keys=False)
                 jsonschema.validate(data, magenta.SCHEMA_PARSER)
                 magenta.cache.put(filename, data)
-            for description_language in data["description"].keys():
+            for description_language in data["description"]:
                 if description_language in parser_count:
                     parser_count[description_language] += 1
                 else:

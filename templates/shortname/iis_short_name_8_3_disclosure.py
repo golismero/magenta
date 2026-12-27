@@ -9,7 +9,7 @@ from libmagenta.merger import Merger
 
 class IISShortName(Merger):
     def do_findings_cleanup(self, merged_findings):
-        findings = sorted(set([(f["target"], f["output"]) for f in merged_findings]))
+        findings = sorted({(f["target"], f["output"]) for f in merged_findings})
         return [
             {
                 "target": t[0],

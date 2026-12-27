@@ -494,7 +494,7 @@ def url_from_tag(tag):
         try:
             urllib.parse.urlparse(url)
         except Exception:
-            raise AssertionError("Malformed reference URL: '%s'" % url)
+            raise AssertionError(f"Malformed reference URL: '{url}'")
     return url
 
 

@@ -17,7 +17,7 @@ def main():
     found = False
     for line in sys.stdin:
         if DEBUG:
-            sys.stderr.write("DEBUG: %s" % line)
+            sys.stderr.write(f"DEBUG: {line}")
         if line.startswith("#"):
             output.append(line)
             found = True
@@ -27,7 +27,7 @@ def main():
     # The next line should be the target.
     line = sys.stdin.readline()
     if DEBUG:
-        sys.stderr.write("DEBUG: %s" % line)
+        sys.stderr.write(f"DEBUG: {line}")
     assert line.startswith("Target: "), "ERROR: Failed to parse input file"
     output.append(line)
     target = line[8:]
@@ -36,7 +36,7 @@ def main():
     # Ignore the entire output if the result is negative.
     line = sys.stdin.readline()
     if DEBUG:
-        sys.stderr.write("DEBUG: %s" % line)
+        sys.stderr.write(f"DEBUG: {line}")
     assert line.startswith("|_ Result: "), "ERROR: Failed to parse input file"
     if not line[11:].startswith("Vulnerable!"):
         sys.stderr.write(
@@ -54,7 +54,7 @@ def main():
         if not line:
             break
         if DEBUG:
-            sys.stderr.write("DEBUG: %s" % line)
+            sys.stderr.write(f"DEBUG: {line}")
         output.append(line)
 
     # Create a Magenta vulnerability object and send it over stdout.
