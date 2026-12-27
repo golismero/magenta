@@ -896,7 +896,7 @@ class MagentaReporter:
         if (
             "chart_type" in metadata
             and metadata["chart_type"] != "none"
-            and (total > 1 or metadata["show_empty_chart"] == "yes")
+            and (total > 1 or metadata["show_empty_chart"] == "true")
         ):
             if metadata["chart_type"] == "pie":
                 labels = [
