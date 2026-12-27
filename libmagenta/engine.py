@@ -1,5 +1,3 @@
-#!/usr/bin/python3
-
 import base64
 import copy
 import fnmatch
@@ -15,6 +13,7 @@ import traceback
 import urllib.parse
 import uuid
 from io import BytesIO
+from typing import Any, ClassVar
 
 import json5
 import jsonschema  # tried using fastjsonschema but saw literally no change in speed :(
@@ -80,7 +79,7 @@ class FileCache:
             try:
                 with open(self.pathname, "rb") as fd:
                     self.cache = marshal.load(fd)
-            except Exception:
+            except Exception:  # noqa: BLE001
                 if os.path.exists(self.pathname):
                     os.unlink(self.pathname)
 
@@ -89,8 +88,8 @@ class FileCache:
             try:
                 with open(self.pathname, "wb") as fd:
                     marshal.dump(self.cache, fd)
-            except Exception:
-                pass
+            except Exception:  # noqa: BLE001
+                pass  # noqa: S110
 
     def get(self, filename):
         if self.pathname and filename in self.cache:
@@ -109,16 +108,16 @@ class FileCache:
 class MagentaReporter:
     RE_NAME = re.compile(r"^[a-zA-Z0-9_\\-]+$")
 
-    SEVERITY_KEYS = ["none", "low", "medium", "high", "critical"]
+    SEVERITY_KEYS: ClassVar[list[str]] = ["none", "low", "medium", "high", "critical"]
 
-    DEFAULT_CONFIG = {
+    DEFAULT_CONFIG: ClassVar[dict[str, str]] = {
         "python_executable": sys.executable,
         "parsers_directory": "parsers",
         "templates_directory": "templates",
         "internal_cache": ".magenta.cache",
     }
 
-    DEFAULT_METADATA = {
+    DEFAULT_METADATA: ClassVar[dict[str, Any]] = {
         "min_severity": "none",
         "chart_type": "pie",
         "show_empty_summary": False,
@@ -143,7 +142,7 @@ class MagentaReporter:
         ],
     }
 
-    SCHEMA_CONFIG = {
+    SCHEMA_CONFIG: ClassVar[dict[str, Any]] = {
         "$schema": "https://json-schema.org/draft/2019-09/schema",
         "type": "object",
         "properties": {
@@ -156,7 +155,7 @@ class MagentaReporter:
         "additionalProperties": False,
     }
 
-    SCHEMA_METADATA = {
+    SCHEMA_METADATA: ClassVar[dict[str, Any]] = {
         "$schema": "https://json-schema.org/draft/2019-09/schema",
         "type": "object",
         "properties": {
@@ -222,7 +221,7 @@ class MagentaReporter:
         "additionalProperties": False,
     }
 
-    SCHEMA_PARSER = {
+    SCHEMA_PARSER: ClassVar[dict[str, Any]] = {
         "$schema": "https://json-schema.org/draft/2019-09/schema",
         "type": "object",
         "properties": {
@@ -241,7 +240,7 @@ class MagentaReporter:
         "additionalProperties": False,
     }
 
-    SCHEMA_TEMPLATE = {
+    SCHEMA_TEMPLATE: ClassVar[dict[str, Any]] = {
         "$schema": "https://json-schema.org/draft/2019-09/schema",
         "type": "object",
         "properties": {
@@ -256,7 +255,7 @@ class MagentaReporter:
         "required": ["title", "summary", "description", "recommendations", "details"],
     }
 
-    SCHEMA_MAIN_TEMPLATE = {
+    SCHEMA_MAIN_TEMPLATE: ClassVar[dict[str, Any]] = {
         "$schema": "https://json-schema.org/draft/2019-09/schema",
         "type": "object",
         "additionalProperties": {"type": "string"},
@@ -269,7 +268,7 @@ class MagentaReporter:
             "Invalid 'MAGENTA_HOME' environment variable: '%s'" % self.home
         )
         if config is None:
-            self.config = self.DEFAULT_CONFIG
+            self.config = dict(self.DEFAULT_CONFIG)
         else:
             self.config = self._parse_config(config)
 

@@ -56,17 +56,23 @@ _UNICODE_HYPHENS = re.compile("[‐-―−]")
 # the captured group is the id payload.
 _URL_TAXONOMY_PATTERNS = [
     (
-        re.compile(r"^https?://cwe\.mitre\.org/data/definitions/(\d+)\.html", re.IGNORECASE),
+        re.compile(
+            r"^https?://cwe\.mitre\.org/data/definitions/(\d+)\.html", re.IGNORECASE
+        ),
         "taxonomy",
         "CWE-",
     ),
     (
-        re.compile(r"^https?://capec\.mitre\.org/data/definitions/(\d+)\.html", re.IGNORECASE),
+        re.compile(
+            r"^https?://capec\.mitre\.org/data/definitions/(\d+)\.html", re.IGNORECASE
+        ),
         "taxonomy",
         "CAPEC-",
     ),
     (
-        re.compile(r"^https?://(?:[\w.-]+\.)?vulners\.com/osvdb/OSVDB:(\d+)", re.IGNORECASE),
+        re.compile(
+            r"^https?://(?:[\w.-]+\.)?vulners\.com/osvdb/OSVDB:(\d+)", re.IGNORECASE
+        ),
         "osvdb",
         "",
     ),

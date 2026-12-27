@@ -46,10 +46,13 @@ class TestConvertFromMarkdown(unittest.TestCase):
 
 class TestConvertFromMarkdownWithoutPandoc(unittest.TestCase):
     def test_missing_pandoc_raises_runtime_error_with_install_hint(self):
-        with patch(
-            "libmagenta.pandoc.pypandoc.get_pandoc_version",
-            side_effect=OSError("pandoc not found"),
-        ), self.assertRaises(RuntimeError) as ctx:
+        with (
+            patch(
+                "libmagenta.pandoc.pypandoc.get_pandoc_version",
+                side_effect=OSError("pandoc not found"),
+            ),
+            self.assertRaises(RuntimeError) as ctx,
+        ):
             convert_from_markdown("hello", "textile")
         msg = str(ctx.exception)
         self.assertIn("pandoc", msg.lower())

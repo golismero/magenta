@@ -115,7 +115,9 @@ def main(ctx, config):
     "failed; 'halt' logs and stops without writing a report (exit 3).",
 )
 @click.pass_context
-def report(ctx, pathname, output, format, language, metadata, dradis_templates, on_error):
+def report(
+    ctx, pathname, output, format, language, metadata, dradis_templates, on_error
+):
     """Read all tool output files in the PATHNAME directory
     and generate a report from them.
 

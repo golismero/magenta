@@ -1,5 +1,3 @@
-#!/usr/bin/python3
-
 # Some code adapted from jinja-vanish pull request 1, not accepted at the time of writing.
 # The official version of jinja-vanish from pip does not work.
 # https://github.com/mbr/jinja-vanish/pull/1/commits

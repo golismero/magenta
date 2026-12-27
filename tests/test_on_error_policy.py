@@ -5,7 +5,7 @@ import unittest
 MAGENTA_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 os.environ.setdefault("MAGENTA_HOME", MAGENTA_ROOT)
 
-from libmagenta.engine import MagentaReporter, ParseHaltError # noqa: E402
+from libmagenta.engine import MagentaReporter, ParseHaltError  # noqa: E402
 
 
 def _make_reporter(tmpdir, good_names, bad_names):

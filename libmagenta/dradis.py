@@ -140,7 +140,7 @@ def load_mapping(path):
             mapping = json5.load(fd, allow_duplicate_keys=False)
     except FileNotFoundError:
         raise InvalidMappingError(f"mapping file not found: {path}")
-    except Exception as exc: # noqa: BLE001
+    except Exception as exc:  # noqa: BLE001
         raise InvalidMappingError(f"could not parse {path}: {exc}")
 
     for key in _REQUIRED_KEYS:
@@ -259,9 +259,7 @@ def _build_project_properties_json(mapping, project_info):
     # Mimic the format we observed in tmp/dradis-export/dradis-repository.xml:
     # multi-line indented JSON inside the CDATA.
     return (
-        "{\n"
-        + ",\n".join(f'  "{k}": {json.dumps(v)}' for k, v in out.items())
-        + "\n}"
+        "{\n" + ",\n".join(f'  "{k}": {json.dumps(v)}' for k, v in out.items()) + "\n}"
     )
 
 
